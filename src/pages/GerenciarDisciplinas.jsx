@@ -202,7 +202,7 @@ export function GerenciarDisciplinas() {
         )}
       </main>
 
-      <BottomNav ativo="registros" />
+      <BottomNav />
     </div>
   )
 }

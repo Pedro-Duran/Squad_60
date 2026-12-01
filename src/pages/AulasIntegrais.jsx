@@ -320,19 +320,6 @@ export function AulasIntegrais() {
     form.fim &&
     horaParaMinutos(form.fim) > horaParaMinutos(form.inicio)
 
-  function garantirDiaLocal(turma, dia) {
-    setGradePorDia((atual) => {
-      if (atual[turma]?.[dia]) return atual
-      return {
-        ...atual,
-        [turma]: {
-          ...(atual[turma] || {}),
-          [dia]: { atividades: [], intervalo: { label: "Almoço", inicio: "12:00", fim: "13:00" } },
-        },
-      }
-    })
-  }
-
   async function handleAdicionarAtividade() {
     if (!formularioValido || !turmaId) return
 
@@ -618,7 +605,7 @@ export function AulasIntegrais() {
         )}
       </main>
 
-      <BottomNav ativo="registros" />
+      <BottomNav />
 
       {regimePendente && turmaAtual && (
         <div className="sheet-overlay" role="presentation" onClick={cancelarMudancaRegime}>

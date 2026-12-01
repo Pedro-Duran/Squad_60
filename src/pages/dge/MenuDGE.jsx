@@ -1,3 +1,4 @@
+import { useCallback } from "react"
 import { useSearchParams } from "react-router"
 import { BookOpen, Calendar, Check, FileText, LayoutGrid, List, Users } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -5,14 +6,11 @@ import AppShell from "@/components/dge/AppShellDge"
 import CardUsuario from "@/components/shared/CardUsuario"
 import EstadoErro from "@/components/dge/EstadoErroDge"
 import ItemMenu from "@/components/dge/ItemMenuDge"
+import { useAuth } from "@/hooks/useAuth"
 import { useDados } from "@/hooks/useDados"
 import { buscarGestor, definirGestorAtivo } from "@/services/gestorService"
 
-const GESTOR_LOGADO_ID = "ges-001"
-const buscarGestorLogado = () => {
-  definirGestorAtivo(GESTOR_LOGADO_ID)
-  return buscarGestor(GESTOR_LOGADO_ID)
-}
+const GESTOR_PADRAO_ID = "ges-001"
 
 const ATALHOS = [
   {
@@ -79,6 +77,13 @@ function AvisoSincronizacao() {
 
 export default function MenuDGE() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const { usuario } = useAuth()
+  // O menu é usado pela gestão escolar e pelo coordenador: mostra quem entrou.
+  const responsavelId = usuario?.coordenadorId ?? usuario?.gestorId ?? GESTOR_PADRAO_ID
+  const buscarGestorLogado = useCallback(() => {
+    definirGestorAtivo(responsavelId)
+    return buscarGestor(responsavelId)
+  }, [responsavelId])
   const { dados: gestor, carregando, erro, recarregar } = useDados(buscarGestorLogado)
   const estadoSimulado = searchParams.get("estado")
   const mostrarCarregamento = carregando || estadoSimulado === "carregando"

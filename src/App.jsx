@@ -6,14 +6,19 @@ import { Toaster } from "@/components/ui/sonner"
 import ConteudoProgramatico from "@/pages/ConteudoProgramatico"
 import CriarGradeCurricular from "@/pages/CriarGradeCurricular"
 import { AulasIntegrais } from "@/pages/AulasIntegrais"
+import CalendarioReposicao from "@/pages/dge/CalendarioReposicao"
+import ConfirmacaoReposicao from "@/pages/dge/ConfirmacaoReposicao"
 import EditarCadastro from "@/pages/dge/EditarCadastro"
 import AnalisarEmenta from "@/pages/coordenador/AnalisarEmenta"
+import EmentasCriadas from "@/pages/coordenador/EmentasCriadas"
 import EmentasValidacao from "@/pages/coordenador/EmentasValidacao"
 import HubCoordenador from "@/pages/coordenador/HubCoordenador"
 import FichaAluno from "@/pages/dge/FichaAluno"
 import { GerenciarDisciplinas } from "@/pages/GerenciarDisciplinas"
 import GerenciarAlunos from "@/pages/dge/GerenciarAlunos"
+import HorariosReposicao from "@/pages/dge/HorariosReposicao"
 import HistoricoAluno from "@/pages/dge/HistoricoAluno"
+import ListaSolicitacoesReposicao from "@/pages/dge/ListaSolicitacoesReposicao"
 import MenuDGE from "@/pages/dge/MenuDGE"
 import { MenuModalidadeDisciplinas } from "@/pages/MenuModalidadeDisciplinas"
 import PesquisarAluno from "@/pages/dge/PesquisarAluno"
@@ -25,6 +30,7 @@ import AulasSemana from "@/pages/professor/AulasSemana"
 import ListaPresenca from "@/pages/professor/ListaPresenca"
 import MenuProfessor from "@/pages/professor/MenuProfessor"
 import Reposicoes from "@/pages/professor/Reposicoes"
+import SolicitarReposicao from "@/pages/professor/SolicitarReposicao"
 
 function DestinoPendente({ titulo }) {
   const { alunoId, secao } = useParams()
@@ -73,12 +79,8 @@ export default function App() {
             </Route>
             <Route path="/professor/diario" element={<DiarioEletronico />} />
             <Route
-              path="/professor/solicitacoes"
-              element={<EmConstrucao titulo="Solicitações" />}
-            />
-            <Route
               path="/professor/solicitacoes/nova"
-              element={<Navigate to="/professor/reposicoes" replace />}
+              element={<SolicitarReposicao />}
             />
           </Route>
           <Route element={<RotaProtegida perfil={["dge", "coordenador"]} />}>
@@ -94,30 +96,27 @@ export default function App() {
             <Route path="/dge/modalidades/disciplinas" element={<GerenciarDisciplinas />} />
             <Route path="/dge/ementas" element={<Navigate to="/coordenador" replace />} />
             <Route path="/coordenador" element={<HubCoordenador />} />
-            <Route
-              path="/coordenador/ementas"
-              element={<EmConstrucao titulo="Ementas Criadas" />}
-            />
+            <Route path="/coordenador/ementas" element={<EmentasCriadas />} />
             <Route
               path="/coordenador/ementas/nova"
               element={<EmConstrucao titulo="Criar Ementa Pedagógica" />}
             />
             <Route path="/coordenador/ementas/validacao" element={<EmentasValidacao />} />
             <Route path="/coordenador/ementas/validacao/:id" element={<AnalisarEmenta />} />
+            <Route path="/dge/reposicao" element={<CalendarioReposicao />} />
             <Route
-              path="/coordenador/registros"
-              element={<EmConstrucao titulo="Registros" />}
+              path="/dge/reposicao/solicitacoes/:status"
+              element={<ListaSolicitacoesReposicao />}
             />
             <Route
-              path="/dge/reposicao"
-              element={<DestinoPendente titulo="Calendário de Reposição" />}
+              path="/dge/reposicao/:id/horarios"
+              element={<HorariosReposicao />}
             />
             <Route
-              path="/dge/conteudo"
-              element={<DestinoPendente titulo="Conteúdo Programático" />}
+              path="/dge/reposicao/confirmacao/:id"
+              element={<ConfirmacaoReposicao />}
             />
-            <Route path="/dge/solicitacoes" element={<DestinoPendente titulo="Solicitações" />} />
-            <Route path="/dge/registros" element={<DestinoPendente titulo="Registros" />} />
+            <Route path="/dge/conteudo" element={<ConteudoProgramatico />} />
             <Route path="/dge/alunos/:alunoId/:secao" element={<DestinoPendente />} />
           </Route>
           <Route element={<RotaProtegida perfil="secretaria" />}>

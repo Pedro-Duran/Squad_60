@@ -1,9 +1,9 @@
-import usuarios from "@/mocks/usuarios.json"
+import { ler } from "@/services/db"
 import { simularRequisicao } from "@/services/mockUtils"
 
 export function login(usuario, senha) {
   return simularRequisicao(() => {
-    const encontrado = usuarios.find(
+    const encontrado = ler("usuarios").find(
       (item) =>
         item.usuario === usuario.trim().toLowerCase() && item.senha === senha,
     )

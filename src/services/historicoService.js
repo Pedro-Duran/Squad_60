@@ -1,4 +1,4 @@
-import historico from "@/mocks/historico.json"
+import { gravar, ler } from "@/services/db"
 import { obterGestorAtivo } from "@/services/gestorService"
 import { simularRequisicao } from "@/services/mockUtils"
 
@@ -12,8 +12,6 @@ const CAMPOS_CADASTRO = [
   ["nome", "Nome"],
   ["dataNascimento", "Data de nascimento"],
 ]
-
-let proximoNumeroRegistro = historico.length
 
 function formatarValor(campo, valor) {
   if (!valor) return "Não informado"
@@ -53,9 +51,9 @@ function criarDataLocal() {
 function adicionarRegistro(alunoId, tipo, alteracoes, descricao) {
   const primeiroCampo = alteracoes[0]
   const gestor = obterGestorAtivo()
-  proximoNumeroRegistro += 1
+  const historico = ler("historico")
   historico.push({
-    id: `hist-${Date.now()}-${proximoNumeroRegistro}`,
+    id: `hist-${Date.now()}-${historico.length + 1}`,
     alunoId,
     tipo,
     data: criarDataLocal(),
@@ -67,6 +65,7 @@ function adicionarRegistro(alunoId, tipo, alteracoes, descricao) {
       setor: gestor.departamento,
     },
   })
+  gravar("historico", historico)
 }
 
 export function registrarAlteracoesAluno(aluno, dados) {
@@ -100,7 +99,7 @@ export function registrarAlteracoesAluno(aluno, dados) {
 
 export function buscarHistoricoAluno(alunoId) {
   return simularRequisicao(() =>
-    historico
+    ler("historico")
       .filter((registro) => registro.alunoId === alunoId)
       .sort((registroA, registroB) => registroB.data.localeCompare(registroA.data))
   )

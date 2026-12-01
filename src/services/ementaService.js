@@ -1,31 +1,19 @@
-import coordenadores from '@/mocks/coordenadores.json'
-import ementasBase from '@/mocks/ementas.json'
+import { gravar, ler } from '@/services/db'
 import { simularRequisicao } from '@/services/mockUtils'
 import { ordenarPorEnvioDesc } from '@/lib/ementas'
 
-// Simula a persistência da API: as decisões ficam salvas no navegador (e em memória, caso o storage falhe).
-const CHAVE_ALTERACOES = 'ementasDecisoes'
-
-function lerAlteracoes() {
-  try { return JSON.parse(localStorage.getItem(CHAVE_ALTERACOES) || '{}') } catch { return {} }
-}
-function salvarAlteracoes(alteracoes) {
-  try { localStorage.setItem(CHAVE_ALTERACOES, JSON.stringify(alteracoes)) } catch { /* mantém só em memória */ }
-}
-
-let alteracoes = lerAlteracoes()
-
-function todasAsEmentas() {
-  return ementasBase.map((e) => ({ ...e, ...(alteracoes[e.id] ?? {}) }))
-}
+const todasAsEmentas = () => ler('ementas')
 
 export function buscarCoordenadorLogado(coordenadorId) {
   return simularRequisicao(() => {
-    const coordenador = coordenadores.find((c) => c.id === coordenadorId)
+    const coordenador = ler('coordenadores').find((c) => c.id === coordenadorId)
     if (!coordenador) throw new Error('Usuário não encontrado')
     return coordenador
   })
 }
+
+// Histórico de todas as propostas, da mais recente para a mais antiga.
+export const listarEmentasCriadas = () => listarEmentasParaValidacao()
 
 export function listarEmentasParaValidacao() {
   return simularRequisicao(() => ordenarPorEnvioDesc(todasAsEmentas()))
@@ -45,8 +33,7 @@ function decidir(id, status, extra, { forcarErro = false } = {}) {
     const ementa = todasAsEmentas().find((e) => e.id === id)
     if (!ementa) throw new Error('Ementa não encontrada')
     if (ementa.status !== 'pendente') throw new Error('Somente ementas pendentes podem ser analisadas')
-    alteracoes = { ...alteracoes, [id]: { status, ...extra } }
-    salvarAlteracoes(alteracoes)
+    gravar('ementas', todasAsEmentas().map((e) => (e.id === id ? { ...e, status, ...extra } : e)))
     return { ...ementa, status, ...extra }
   })
 }

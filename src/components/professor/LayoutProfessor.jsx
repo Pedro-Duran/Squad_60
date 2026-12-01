@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router"
-import { ArrowLeft, Home, ClipboardList, BookOpen } from "lucide-react"
+import { ArrowLeft, Home } from "lucide-react"
 
 import "@/pages/professor/professor.css"
 
@@ -10,43 +10,8 @@ import "@/pages/professor/professor.css"
 const TITULOS = {
   "/professor/aulas-hoje": "Aulas de hoje",
   "/professor/aulas-semana": "Aulas da semana",
-  "/professor/solicitacoes": "Solicitações",
-  "/professor/registros": "Registros",
   "/professor/presenca": "Lista de Presença",
   "/professor/diario": "Diário Eletrônico",
-}
-
-// Abas da barra inferior.
-const ABAS = [
-  {
-    to: "/professor",
-    rotulo: "Início",
-    icone: <Home size={20} aria-hidden="true" />,
-    chave: "inicio",
-  },
-  {
-    to: "/professor/solicitacoes",
-    rotulo: "Solicitações",
-    icone: <ClipboardList size={20} aria-hidden="true" />,
-    chave: "solicitacoes",
-  },
-  {
-    to: "/professor/diario",
-    rotulo: "Registros",
-    icone: <BookOpen size={20} aria-hidden="true" />,
-    chave: "registros",
-  },
-]
-
-function abaAtiva(caminho) {
-  if (caminho.startsWith("/professor/solicitacoes")) return "solicitacoes"
-  if (
-    caminho.startsWith("/professor/registros") ||
-    caminho.startsWith("/professor/diario")
-  ) {
-    return "registros"
-  }
-  return "inicio"
 }
 
 export default function LayoutProfessor() {
@@ -54,7 +19,6 @@ export default function LayoutProfessor() {
   const navigate = useNavigate()
 
   const titulo = TITULOS[pathname] ?? "SEDUC Sergipe"
-  const ativa = abaAtiva(pathname)
 
   return (
     <div className="app-shell">
@@ -79,21 +43,11 @@ export default function LayoutProfessor() {
 
       <div className="barra-inferior">
         <nav className="tabbar" aria-label="Navegação principal">
-          {ABAS.map(({ to, rotulo, icone, chave }) => {
-            const ativo = ativa === chave
-            return (
-              <Link
-                key={chave}
-                to={to}
-                className={`tabbar__item ${ativo ? "tabbar__item--ativo" : ""}`}
-                aria-current={ativo ? "page" : undefined}
-              >
-                <span className="tabbar__ponto" aria-hidden="true" />
-                {icone}
-                <span className="tabbar__rotulo">{rotulo}</span>
-              </Link>
-            )
-          })}
+          <Link to="/professor" className="tabbar__item tabbar__item--ativo">
+            <span className="tabbar__ponto" aria-hidden="true" />
+            <Home size={20} aria-hidden="true" />
+            <span className="tabbar__rotulo">Início</span>
+          </Link>
         </nav>
         <footer className="rodape">©2026 Desenvolvido por SQUAD 60</footer>
       </div>

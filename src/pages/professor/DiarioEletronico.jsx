@@ -2,16 +2,18 @@ import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router"
 import { Button } from "@/components/ui/button"
 import CardDataAula from "@/components/professor/CardDataAula"
-import { buscarAula } from "@/services/aulaService"
-import { Home, ClipboardList, NotebookPen, ArrowLeft, Trash2 } from "lucide-react"
-
-// Sem ?aula= na URL (ex.: aberto pelo menu), usa a primeira aula do mock.
-const AULA_PADRAO_ID = "aula-001"
+import { buscarAula, primeiraAulaDoProfessor, salvarDiario } from "@/services/aulaService"
+import { useAuth } from "@/hooks/useAuth"
+import { toast } from "sonner"
+import { Home, ArrowLeft, Trash2 } from "lucide-react"
 
 export default function DiarioEletronico() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const aulaId = params.get("aula") ?? AULA_PADRAO_ID
+  const { usuario } = useAuth()
+  // Sem ?aula= na URL (ex.: aberto pelo menu), usa a primeira aula do professor.
+  const aulaId = params.get("aula") ?? primeiraAulaDoProfessor(usuario?.professorId)
+  const [enviando, setEnviando] = useState(false)
   const [aula, setAula] = useState(null)
   const [carregando, setCarregando] = useState(false)
   const [erro, setErro] = useState(false)
@@ -87,6 +89,18 @@ export default function DiarioEletronico() {
       ...aula,
       [tipo]: proximo,
     })
+  }
+
+  const enviarDiario = async () => {
+    setEnviando(true)
+    try {
+      setAula(await salvarDiario(aulaId, aula))
+      toast.success("Diário enviado com sucesso.")
+    } catch (falha) {
+      toast.error(falha?.message ?? "Não foi possível enviar o diário.")
+    } finally {
+      setEnviando(false)
+    }
   }
 
   const atualizarDataAula = (data) => {
@@ -235,15 +249,17 @@ export default function DiarioEletronico() {
         <div className="px-4 pb-6 pt-2">
           <button
             type="button"
+            onClick={enviarDiario}
+            disabled={enviando}
             className="flex h-[56px] w-full items-center justify-center rounded-full bg-[color:var(--primary)] text-base font-bold text-white shadow-[0_10px_18px_rgba(26,74,179,0.25)] transition-colors hover:bg-[color:var(--primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--primary)]"
           >
-            <span>Enviar</span>
+            <span>{enviando ? "Enviando..." : "Enviar"}</span>
           </button>
         </div>
 
         <nav
           aria-label="Navegação principal"
-          className="grid grid-cols-3 border-t border-[color:var(--nav-border)] bg-[color:var(--nav-bg)] px-2 py-3 text-[11px] text-[color:var(--nav-text)]"
+          className="grid grid-cols-1 border-t border-[color:var(--nav-border)] bg-[color:var(--nav-bg)] px-2 py-3 text-[11px] text-[color:var(--nav-text)]"
         >
           <Link
             to="/professor"
@@ -251,21 +267,6 @@ export default function DiarioEletronico() {
           >
             <Home size={18} aria-hidden="true" />
             <span className="whitespace-nowrap">Início</span>
-          </Link>
-          <Link
-            to="/professor/solicitacoes"
-            className="flex min-w-0 flex-col items-center gap-1"
-          >
-            <ClipboardList size={18} aria-hidden="true" />
-            <span className="whitespace-nowrap">Solicitações</span>
-          </Link>
-          <Link
-            to="/professor/diario"
-            aria-current="page"
-            className="flex min-w-0 flex-col items-center gap-1 text-[color:var(--nav-active)]"
-          >
-            <NotebookPen size={18} aria-hidden="true" />
-            <span className="whitespace-nowrap">Registros</span>
           </Link>
         </nav>
       </div>

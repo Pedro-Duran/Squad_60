@@ -476,7 +476,8 @@
   font-weight: 600;
 }
 
-.programa-footer__nav span {
+.programa-footer__nav span,
+.programa-footer__nav a {
   display: inline-flex;
   align-items: center;
   gap: 6px;

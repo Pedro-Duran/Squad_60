@@ -1,10 +1,8 @@
-import { FileText, Folder, Home } from 'lucide-react'
+import { Home } from 'lucide-react'
 import { Link } from 'react-router'
 
 const ITENS = [
   { chave: 'inicio', rotulo: 'Início', to: '/coordenador', Icone: Home },
-  { chave: 'solicitacoes', rotulo: 'Solicitações', to: '/coordenador/ementas/validacao', Icone: FileText },
-  { chave: 'registros', rotulo: 'Registros', to: '/coordenador/registros', Icone: Folder },
 ]
 
 export default function NavegacaoCoordenador({ ativo }) {

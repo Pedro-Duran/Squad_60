@@ -1,29 +1,30 @@
 import { useState } from "react"
-import { AlertTriangle, ArrowLeft, BookOpen, CalendarDays, CheckCircle2, ChevronDown, ClipboardList, FolderOpen, Home, MoreVertical } from "lucide-react"
+import { AlertTriangle, ArrowLeft, BookOpen, CalendarDays, CheckCircle2, ChevronDown, Home, MoreVertical } from "lucide-react"
 import { Link, useLocation, useNavigate } from "react-router"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
+import { gravar, ler } from "@/services/db"
 import logo from "../assets/Seduc-Logo-Branco-Negativo 1.png"
 import "./CriarGradeCurricular.css"
 
-const disciplinasIniciais = [
-  { nome: "Língua Portuguesa", horas: 120 },
-  { nome: "Matemática", horas: 120 },
-  { nome: "Programação", horas: 80 },
-  { nome: "História", horas: 80 },
-]
 const turnos = ["Manhã", "Tarde"]
-const seriesPorModalidade = {
-  "Ensino Médio": [1, 2, 3],
-  "Ensino Fundamental": [6, 7, 8, 9],
-}
 // Todo ano oferece todos os turnos: "1º ano · Manhã", "1º ano · Tarde", ...
-const turmas = Object.fromEntries(
-  Object.entries(seriesPorModalidade).map(([modalidade, series]) => [
-    modalidade,
-    series.flatMap((serie) => turnos.map((turno) => `${serie}º ano · ${turno}`)),
-  ]),
-)
+function montarOpcoesDeTurma() {
+  const cadastro = ler("turmas")
+  return Object.fromEntries(
+    ["Ensino Médio", "Ensino Fundamental"].map((modalidade) => {
+      const series = [
+        ...new Set(cadastro.filter((t) => t.modalidade === modalidade).map((t) => t.serie)),
+      ].sort()
+      return [
+        modalidade,
+        series.flatMap((serie) =>
+          turnos.map((turno) => `${serie.replace("Ano", "ano")} · ${turno}`),
+        ),
+      ]
+    }),
+  )
+}
 const anos = [2025, 2026, 2027]
 
 function Campo({ titulo, valor, alterar, opcoes, Icone = ChevronDown, desabilitado }) {
@@ -48,7 +49,8 @@ export default function CriarGradeCurricular() {
   const [modalidade, setModalidade] = useState("")
   const [ano, setAno] = useState("")
   const [turma, setTurma] = useState("")
-  const [disciplinas, setDisciplinas] = useState(disciplinasIniciais)
+  const [turmas] = useState(montarOpcoesDeTurma)
+  const [disciplinas, setDisciplinas] = useState(() => ler("disciplinasGradePadrao"))
   const [menu, setMenu] = useState(null)
   const [edicao, setEdicao] = useState(null)
   const [aviso, setAviso] = useState(null) // { tipo: "sucesso" | "erro", texto }
@@ -57,19 +59,22 @@ export default function CriarGradeCurricular() {
   const podeSalvar = Boolean(modalidade && ano && turma)
   const voltar = () => state?.origem ? navigate(-1) : navigate(inicio, { replace: true })
 
-  function mostrarAviso(tipo, texto) {
-    setAviso({ tipo, texto })
+  function mostrarAviso(tipo, titulo, texto, detalhe) {
+    setAviso({ tipo, titulo, texto, detalhe })
     setAvisoAberto(true)
   }
 
   function salvar() {
     if (!podeSalvar) return
-    try {
-      const chave = JSON.stringify([modalidade, ano, turma])
-      localStorage.setItem(`squad60:grade:${chave}`, JSON.stringify({ modalidade, ano, turma, disciplinas }))
-      mostrarAviso("sucesso", "Grade salva com sucesso.")
-    } catch {
-      mostrarAviso("erro", "Não foi possível salvar a grade. Tente novamente.")
+    const chave = JSON.stringify([modalidade, ano, turma])
+    const salvou = gravar("gradesCurriculares", {
+      ...ler("gradesCurriculares"),
+      [chave]: { modalidade, ano, turma, disciplinas },
+    })
+    if (salvou) {
+      mostrarAviso("sucesso", "Grade salva", "Grade salva com sucesso.", `${modalidade} · ${ano} · ${turma}`)
+    } else {
+      mostrarAviso("erro", "Não foi possível salvar", "Não foi possível salvar a grade. Tente novamente.")
     }
   }
 
@@ -82,6 +87,14 @@ export default function CriarGradeCurricular() {
     setDisciplinas((lista) => edicao.indice === null
       ? [...lista, item]
       : lista.map((anterior, indice) => indice === edicao.indice ? item : anterior))
+    if (edicao.indice !== null) {
+      mostrarAviso(
+        "sucesso",
+        "Carga horária atualizada",
+        `A carga horária de ${nome} foi alterada para ${horas}h com sucesso.`,
+        "Use “Salvar grade” para registrar a grade completa.",
+      )
+    }
     setEdicao(null)
   }
 
@@ -166,8 +179,6 @@ export default function CriarGradeCurricular() {
         <small>©2026 Desenvolvido por SQUAD 60</small>
         <nav aria-label="Navegação principal">
           <Link to={inicio}><Home size={20} />Início</Link>
-          <span aria-current="page"><ClipboardList size={20} />Solicitações</span>
-          <Link to="/dge/registros" state={{ origem: inicio }}><FolderOpen size={20} />Registros</Link>
         </nav>
       </footer>
 
@@ -183,14 +194,14 @@ export default function CriarGradeCurricular() {
             <CheckCircle2 aria-hidden="true" className="mx-auto size-10 fill-emerald-600 text-white" />
           )}
           <DialogTitle className="mt-3 text-center text-base font-bold">
-            {aviso?.tipo === "erro" ? "Não foi possível salvar" : "Grade salva"}
+            {aviso?.titulo}
           </DialogTitle>
           <DialogDescription className="mt-2 text-center text-sm leading-6">
             {aviso?.texto}
           </DialogDescription>
-          {aviso?.tipo === "sucesso" && (
+          {aviso?.detalhe && (
             <p className="mt-1 text-center text-xs font-semibold text-muted-foreground">
-              {modalidade} · {ano} · {turma}
+              {aviso.detalhe}
             </p>
           )}
           <Button

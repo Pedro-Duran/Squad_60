@@ -1,4 +1,6 @@
+import { useCallback } from "react"
 import { Link } from "react-router"
+import { useAuth } from "@/hooks/useAuth"
 import CelulaAula from "@/components/professor/CelulaAula"
 import EstadoErro from "@/components/professor/EstadoErro"
 import LegendaTurmas from "@/components/professor/LegendaTurmas"
@@ -8,13 +10,16 @@ import { inicioDaSemana, nomeDiaSemana, siglaDiaSemana, somarDias } from "@/lib/
 import { HORARIOS_MANHA } from "@/lib/horarios"
 import { listarAulasDaSemana } from "@/services/aulaService"
 
-// Fora do componente: não mudam e, dentro, fariam o useDados buscar em loop.
-const PROFESSOR_LOGADO_ID = "prof-001"
+// Fora do componente: não mudam.
 const SEGUNDA = inicioDaSemana("2026-09-14") // o mock só tem aulas nesta semana
 const DIAS = [0, 1, 2, 3, 4, 5].map((n) => somarDias(SEGUNDA, n))
-const buscarSemana = () => listarAulasDaSemana(PROFESSOR_LOGADO_ID, SEGUNDA)
 
 export default function AulasSemana() {
+  const { usuario } = useAuth()
+  const buscarSemana = useCallback(
+    () => listarAulasDaSemana(usuario.professorId, SEGUNDA),
+    [usuario.professorId],
+  )
   const { dados: aulas, carregando, erro, recarregar } = useDados(buscarSemana)
 
   if (carregando) return <SkeletonAulas />

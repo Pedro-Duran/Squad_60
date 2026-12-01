@@ -1,0 +1,38 @@
+{
+  "Matemática|7º Ano": [
+    {
+      "id": "equacoes-primeiro-grau",
+      "titulo": "Equações do 1º grau",
+      "descricao": "Resolução e interpretação de equações lineares com uma incógnita."
+    },
+    {
+      "id": "problemas-equacoes",
+      "titulo": "Problemas com equações",
+      "descricao": "Resolução de problemas utilizando equações do 1º grau."
+    }
+  ],
+  "Matemática|6º Ano": [
+    {
+      "id": "fracoes",
+      "titulo": "Frações",
+      "descricao": "Leitura, comparação e operações com frações."
+    },
+    {
+      "id": "numeros-decimais",
+      "titulo": "Números decimais",
+      "descricao": "Operações com números decimais em situações do cotidiano."
+    }
+  ],
+  "História|8º Ano": [
+    {
+      "id": "independencia",
+      "titulo": "Independência do Brasil",
+      "descricao": "Antecedentes e consequências da independência."
+    },
+    {
+      "id": "primeiro-reinado",
+      "titulo": "Primeiro Reinado",
+      "descricao": "Organização política do Brasil entre 1822 e 1831."
+    }
+  ]
+}

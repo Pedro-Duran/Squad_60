@@ -1,4 +1,4 @@
-import alunos from "@/mocks/alunos.json"
+import { gravar, ler } from "@/services/db"
 import { normalizarTexto } from "@/lib/texto"
 import { registrarAlteracoesAluno } from "@/services/historicoService"
 import { simularRequisicao } from "@/services/mockUtils"
@@ -7,7 +7,7 @@ export function buscarTurmasDisponiveis() {
   return simularRequisicao(() => {
     const turmas = new Map()
 
-    alunos.forEach((aluno) => {
+    ler("alunos").forEach((aluno) => {
       if (!aluno.serie || !aluno.turno || !aluno.modalidade) return
 
       const chave = `${aluno.serie} - ${aluno.turno}`
@@ -31,7 +31,7 @@ export function buscarTurmasDisponiveis() {
 
 export function buscarAlunosDaTurma(serie, turno, modalidade) {
   return simularRequisicao(() =>
-    alunos
+    ler("alunos")
       .filter(
         (aluno) =>
           aluno.turma &&
@@ -46,7 +46,7 @@ export function buscarAlunosDaTurma(serie, turno, modalidade) {
 export function buscarCandidatosParaTurma(serie, turno, modalidade, termo = "") {
   return simularRequisicao(() => {
     const busca = normalizarTexto(termo.trim())
-    return alunos
+    return ler("alunos")
       .filter((aluno) => {
         const jaNaTurma =
           aluno.turma &&
@@ -66,18 +66,21 @@ export function buscarCandidatosParaTurma(serie, turno, modalidade, termo = "") 
 
 export function removerAlunoDaTurma(alunoId) {
   return simularRequisicao(() => {
+    const alunos = ler("alunos")
     const aluno = alunos.find((item) => item.id === alunoId)
     if (!aluno) throw new Error("Aluno não encontrado")
     if (!aluno.turma) throw new Error("Aluno não está vinculado a uma turma")
 
     registrarAlteracoesAluno(aluno, { ...aluno, turma: "" })
     aluno.turma = ""
+    gravar("alunos", alunos)
     return aluno
   })
 }
 
 export function adicionarAlunoNaTurma(alunoId, serie, turno, modalidade) {
   return simularRequisicao(() => {
+    const alunos = ler("alunos")
     const aluno = alunos.find((item) => item.id === alunoId)
     if (!aluno) throw new Error("Aluno não encontrado")
 
@@ -94,6 +97,7 @@ export function adicionarAlunoNaTurma(alunoId, serie, turno, modalidade) {
     const novosDados = { ...aluno, serie, turno, modalidade, turma: aluno.turma || "A" }
     registrarAlteracoesAluno(aluno, novosDados)
     Object.assign(aluno, novosDados)
+    gravar("alunos", alunos)
     return aluno
   })
 }

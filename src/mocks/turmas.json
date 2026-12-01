@@ -1,0 +1,10 @@
+[
+  {"id": "6a", "nome": "6º Ano A", "serie": "6º Ano", "letra": "A", "turno": "Manhã", "modalidade": "Ensino Fundamental", "regime": "padrao"},
+  {"id": "7a", "nome": "7º Ano A", "serie": "7º Ano", "letra": "A", "turno": "Manhã", "modalidade": "Ensino Fundamental", "regime": "padrao"},
+  {"id": "8a", "nome": "8º Ano A", "serie": "8º Ano", "letra": "A", "turno": "Manhã", "modalidade": "Ensino Fundamental", "regime": "padrao"},
+  {"id": "9a", "nome": "9º Ano A", "serie": "9º Ano", "letra": "A", "turno": "Manhã", "modalidade": "Ensino Fundamental", "regime": "padrao"},
+  {"id": "1em-a", "nome": "1º Ano EM A", "serie": "1º Ano", "letra": "A", "turno": "Manhã", "modalidade": "Ensino Médio", "regime": "padrao"},
+  {"id": "1em-c", "nome": "1º Ano EM C", "serie": "1º Ano", "letra": "C", "turno": "Manhã", "modalidade": "Ensino Médio", "regime": "integral"},
+  {"id": "2em-b", "nome": "2º Ano EM B", "serie": "2º Ano", "letra": "B", "turno": "Manhã", "modalidade": "Ensino Médio", "regime": "integral"},
+  {"id": "3em-a", "nome": "3º Ano EM A", "serie": "3º Ano", "letra": "A", "turno": "Manhã", "modalidade": "Ensino Médio", "regime": "integral"}
+]

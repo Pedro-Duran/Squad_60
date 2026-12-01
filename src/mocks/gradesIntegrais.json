@@ -1,0 +1,185 @@
+{
+  "1em-c": {
+    "seg": {
+      "atividades": [],
+      "intervalo": {
+        "label": "Almoço",
+        "inicio": "12:00",
+        "fim": "13:00"
+      }
+    },
+    "ter": {
+      "atividades": [],
+      "intervalo": {
+        "label": "Almoço",
+        "inicio": "12:00",
+        "fim": "13:00"
+      }
+    },
+    "qua": {
+      "atividades": [],
+      "intervalo": {
+        "label": "Almoço",
+        "inicio": "12:00",
+        "fim": "13:00"
+      }
+    },
+    "qui": {
+      "atividades": [],
+      "intervalo": {
+        "label": "Almoço",
+        "inicio": "12:00",
+        "fim": "13:00"
+      }
+    },
+    "sex": {
+      "atividades": [],
+      "intervalo": {
+        "label": "Almoço",
+        "inicio": "12:00",
+        "fim": "13:00"
+      }
+    }
+  },
+  "2em-b": {
+    "seg": {
+      "atividades": [],
+      "intervalo": {
+        "label": "Almoço",
+        "inicio": "12:00",
+        "fim": "13:00"
+      }
+    },
+    "ter": {
+      "atividades": [],
+      "intervalo": {
+        "label": "Almoço",
+        "inicio": "12:00",
+        "fim": "13:00"
+      }
+    },
+    "qua": {
+      "atividades": [],
+      "intervalo": {
+        "label": "Almoço",
+        "inicio": "12:00",
+        "fim": "13:00"
+      }
+    },
+    "qui": {
+      "atividades": [],
+      "intervalo": {
+        "label": "Almoço",
+        "inicio": "12:00",
+        "fim": "13:00"
+      }
+    },
+    "sex": {
+      "atividades": [],
+      "intervalo": {
+        "label": "Almoço",
+        "inicio": "12:00",
+        "fim": "13:00"
+      }
+    }
+  },
+  "3em-a": {
+    "seg": {
+      "atividades": [
+        {
+          "id": "a1",
+          "disciplina": "Matemática",
+          "professor": "Sônia Maria de Oliveira",
+          "sala": "Sala 101",
+          "inicio": "07:30",
+          "fim": "08:20"
+        },
+        {
+          "id": "a2",
+          "disciplina": "Língua Portuguesa",
+          "professor": "Carlos Lima",
+          "sala": "Sala 101",
+          "inicio": "08:20",
+          "fim": "09:10"
+        },
+        {
+          "id": "a3",
+          "disciplina": "Física",
+          "professor": "Fernanda Alves",
+          "sala": "Laboratório 1",
+          "inicio": "09:30",
+          "fim": "10:20"
+        },
+        {
+          "id": "a4",
+          "disciplina": "Química",
+          "professor": "João Pereira",
+          "sala": "Laboratório 2",
+          "inicio": "10:20",
+          "fim": "11:10"
+        },
+        {
+          "id": "a5",
+          "disciplina": "História",
+          "professor": "Carlos Eduardo Santos",
+          "sala": "Sala 203",
+          "inicio": "11:10",
+          "fim": "12:00"
+        },
+        {
+          "id": "a6",
+          "disciplina": "Projeto de Vida",
+          "professor": "Paulo Henrique",
+          "sala": "Sala 101",
+          "inicio": "13:00",
+          "fim": "14:30"
+        },
+        {
+          "id": "a7",
+          "disciplina": "Robótica",
+          "professor": "Rafaela Nunes",
+          "sala": "Laboratório 1",
+          "inicio": "14:30",
+          "fim": "15:30"
+        }
+      ],
+      "intervalo": {
+        "label": "Almoço",
+        "inicio": "12:00",
+        "fim": "13:00"
+      }
+    },
+    "ter": {
+      "atividades": [],
+      "intervalo": {
+        "label": "Almoço",
+        "inicio": "12:00",
+        "fim": "13:00"
+      }
+    },
+    "qua": {
+      "atividades": [],
+      "intervalo": {
+        "label": "Almoço",
+        "inicio": "12:00",
+        "fim": "13:00"
+      }
+    },
+    "qui": {
+      "atividades": [],
+      "intervalo": {
+        "label": "Almoço",
+        "inicio": "12:00",
+        "fim": "13:00"
+      }
+    },
+    "sex": {
+      "atividades": [],
+      "intervalo": {
+        "label": "Almoço",
+        "inicio": "12:00",
+        "fim": "13:00"
+      }
+    }
+  }
+}

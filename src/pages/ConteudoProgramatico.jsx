@@ -5,7 +5,6 @@ import {
   ArrowUp,
   BookOpen,
   Check,
-  ClipboardList,
   Grip,
   Home,
   Plus,
@@ -13,47 +12,28 @@ import {
   School,
   X,
 } from "lucide-react"
-import { useNavigate } from "react-router"
+import { Link, useNavigate } from "react-router"
+import { useAuth } from "@/hooks/useAuth"
+import { ROTA_INICIAL } from "@/lib/rotas"
+import { gravar, ler } from "@/services/db"
 import "./ConteudoProgramatico.css"
 
-const STORAGE_KEY = "squad60:conteudos-programaticos"
+// Opções vindas do cadastro único (disciplinas e turmas).
+function listarDisciplinas() {
+  return ler("disciplinas")
+    .filter((disciplina) => disciplina.ativa)
+    .map((disciplina) => disciplina.nome)
+    .sort((a, b) => a.localeCompare(b, "pt-BR"))
+}
 
-const DISCIPLINAS = [
-  "Arte",
-  "Ciências",
-  "Educação Física",
-  "Geografia",
-  "História",
-  "Língua Portuguesa",
-  "Matemática",
-]
-
-const SERIES = [
-  "1º Ano",
-  "2º Ano",
-  "3º Ano",
-  "4º Ano",
-  "5º Ano",
-  "6º Ano",
-  "7º Ano",
-  "8º Ano",
-  "9º Ano",
-]
-
-const CONTEUDOS_INICIAIS = {
-  "Matemática|7º Ano": [
-    {
-      id: "equacoes-primeiro-grau",
-      titulo: "Equações do 1º grau",
-      descricao:
-        "Resolução e interpretação de equações lineares com uma incógnita.",
-    },
-    {
-      id: "problemas-equacoes",
-      titulo: "Problemas com equações",
-      descricao: "Resolução de problemas utilizando equações do 1º grau.",
-    },
-  ],
+function listarSeries() {
+  return [
+    ...new Set(
+      ler("turmas").map(
+        ({ serie, modalidade }) => `${serie}${modalidade.includes("Médio") ? " EM" : ""}`,
+      ),
+    ),
+  ]
 }
 
 function clonarListas(listas) {
@@ -65,28 +45,8 @@ function clonarListas(listas) {
   )
 }
 
-function carregarListasSalvas() {
-  const dadosSalvos = localStorage.getItem(STORAGE_KEY)
-  if (!dadosSalvos) return clonarListas(CONTEUDOS_INICIAIS)
-
-  try {
-    const listas = JSON.parse(dadosSalvos)
-    if (!listas || typeof listas !== "object" || Array.isArray(listas)) {
-      throw new Error("Formato de conteúdos programáticos inválido.")
-    }
-
-    return {
-      ...clonarListas(CONTEUDOS_INICIAIS),
-      ...listas,
-    }
-  } catch (erro) {
-    console.error("Não foi possível carregar os conteúdos salvos.", erro)
-    return clonarListas(CONTEUDOS_INICIAIS)
-  }
-}
-
 function criarEstadoInicial() {
-  const listasSalvas = carregarListasSalvas()
+  const listasSalvas = ler("conteudos")
   return {
     listasSalvas,
     listasRascunho: clonarListas(listasSalvas),
@@ -95,6 +55,8 @@ function criarEstadoInicial() {
 
 export default function ConteudoProgramatico() {
   const navigate = useNavigate()
+  const { usuario } = useAuth()
+  const rotaInicio = ROTA_INICIAL[usuario?.perfil] ?? "/login"
   const [disciplina, setDisciplina] = useState("")
   const [serie, setSerie] = useState("")
   const [listas, setListas] = useState(criarEstadoInicial)
@@ -245,10 +207,7 @@ export default function ConteudoProgramatico() {
       ...listas.listasSalvas,
       [chaveLista]: listaAtualizada,
     }
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(listasSalvas))
-    } catch (erro) {
-      console.error("Não foi possível salvar o conteúdo programático.", erro)
+    if (!gravar("conteudos", listasSalvas)) {
       setErroSalvamento("Não foi possível salvar. Tente novamente.")
       setMensagem("")
       return
@@ -325,7 +284,7 @@ export default function ConteudoProgramatico() {
                 }}
               >
                 <option value="">Selecione a disciplina</option>
-                {DISCIPLINAS.map((opcao) => (
+                {listarDisciplinas().map((opcao) => (
                   <option key={opcao} value={opcao}>
                     {opcao}
                   </option>
@@ -345,7 +304,7 @@ export default function ConteudoProgramatico() {
                 }}
               >
                 <option value="">Selecione a série</option>
-                {SERIES.map((opcao) => (
+                {listarSeries().map((opcao) => (
                   <option key={opcao} value={opcao}>
                     {opcao}
                   </option>
@@ -624,14 +583,10 @@ export default function ConteudoProgramatico() {
 
       <footer className="programa-footer">
         <nav className="programa-footer__nav" aria-label="Navegação principal">
-          <span className="is-current">
+          <Link className="is-current" to={rotaInicio}>
             <Home aria-hidden="true" />
             Início
-          </span>
-          <span>
-            <ClipboardList aria-hidden="true" />
-            Solicitações
-          </span>
+          </Link>
         </nav>
         <p>©2026 Desenvolvido por SQUAD 60</p>
       </footer>

@@ -1,3 +1,6 @@
 [
-  { "id": "coord-001", "nome": "Carlos Silva", "cargo": "Coordenador Pedagógico — SEDUC" }
+  {"id": "coord-001", "nome": "Carlos Silva", "nomeCurto": "Carlos", "genero": "M", "departamento": "Coordenação Pedagógica", "cargo": "Coordenador Pedagógico — SEDUC"},
+  {"id": "coord-002", "nome": "Maria Santos", "nomeCurto": "Maria", "genero": "F", "departamento": "Coordenação Pedagógica", "cargo": "Coordenadora Pedagógica — SEDUC"},
+  {"id": "coord-003", "nome": "Roberto Lima", "nomeCurto": "Roberto", "genero": "M", "departamento": "Coordenação Pedagógica", "cargo": "Coordenador Pedagógico — SEDUC"},
+  {"id": "coord-004", "nome": "Ana Oliveira", "nomeCurto": "Ana", "genero": "F", "departamento": "Coordenação Pedagógica", "cargo": "Coordenadora Pedagógica — SEDUC"}
 ]

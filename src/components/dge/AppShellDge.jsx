@@ -1,11 +1,9 @@
-import { ArrowLeft, BookOpen, CalendarDays, House } from "lucide-react"
+import { ArrowLeft, House } from "lucide-react"
 import { Link } from "react-router"
 import { useAuth } from "@/hooks/useAuth"
 
 const ITENS_RODAPE_DGE = [
   { icone: House, titulo: "Início", rota: "/dge", ativo: true },
-  { icone: CalendarDays, titulo: "Solicitações", rota: "/dge/solicitacoes" },
-  { icone: BookOpen, titulo: "Registros", rota: "/dge/registros" },
 ]
 
 export default function AppShell({
@@ -60,14 +58,14 @@ export default function AppShell({
       <footer className="bg-navy text-white">
         <nav
           aria-label="Navegação principal"
-          className="mx-auto grid min-h-[60px] w-full max-w-[390px] grid-cols-3"
+          className="mx-auto grid min-h-[60px] w-full max-w-[390px] grid-cols-1"
         >
           {itensRodape.map(({ icone: Icone, titulo: rotulo, rota, ativo }) => (
             <Link
               key={rotulo}
               aria-current={ativo ? "page" : undefined}
               className={`flex flex-col items-center justify-center gap-1 text-[11px] ${
-                ativo ? "text-primary" : "text-slate-400"
+                ativo ? "font-semibold text-white" : "text-slate-400"
               }`}
               to={rota}
             >

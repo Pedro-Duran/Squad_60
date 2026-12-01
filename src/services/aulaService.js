@@ -1,44 +1,52 @@
-import aulas from '@/mocks/aulas.json'
-import chamadaAlunos from '@/mocks/chamadaAlunos.json'
+import { gravar, ler } from '@/services/db'
 import { simularRequisicao } from '@/services/mockUtils'
 import { somarDias } from '@/lib/datas'
+import { nomeTurmaDoAluno } from '@/lib/turmaNome'
 
-export function buscarAula(aulaId) {
-  return simularRequisicao(() => {
-    const aula = aulas.find((item) => item.id === aulaId)
-    if (!aula) throw new Error('Aula não encontrada.')
-    return aula
-  })
+function encontrarAula(aulas, aulaId) {
+  const aula = aulas.find((item) => item.id === aulaId)
+  if (!aula) throw new Error('Aula não encontrada.')
+  return aula
 }
 
+// Primeira aula do professor: usada quando a tela é aberta direto pelo menu.
+export function primeiraAulaDoProfessor(professorId) {
+  const aulas = ler('aulas')
+  return (aulas.find((aula) => aula.professorId === professorId) ?? aulas[0])?.id
+}
+
+export function buscarAula(aulaId) {
+  return simularRequisicao(() => encontrarAula(ler('aulas'), aulaId))
+}
+
+// Alunos da chamada: os matriculados na turma (cadastro único de alunos) mais
+// os que o professor acrescentou nesta aula.
 export function buscarChamada(aulaId) {
   return simularRequisicao(() => {
-    const aula = aulas.find((item) => item.id === aulaId)
-    if (!aula) throw new Error('Aula não encontrada.')
-
+    const aula = encontrarAula(ler('aulas'), aulaId)
     const presencas = new Map(
       aula.presencas.map(({ alunoId, presente }) => [alunoId, presente]),
     )
-    const alunos = chamadaAlunos
-      .filter((aluno) => aluno.turma === aula.turma)
-      .map((aluno) => ({
-        ...aluno,
-        presente: presencas.get(aluno.id) ?? true,
-      }))
+    const matriculados = ler('alunos').filter(
+      (aluno) => nomeTurmaDoAluno(aluno) === aula.turma,
+    )
+    const alunos = [...matriculados, ...(aula.alunosExtras ?? [])].map((aluno) => ({
+      ...aluno,
+      turma: aula.turma,
+      presente: presencas.get(aluno.id) ?? true,
+    }))
 
     return { aula, alunos }
   })
 }
 
-// Mock: só simula o envio. Os dados voltam ao original quando a página recarrega.
 // ?estado=erro-envio força o erro só no envio (sem derrubar o carregamento).
 // Valida como o back-end validaria: lista vazia ou aluno sem nome não passam.
 export function salvarPresencas(aulaId, presencas, observacao = '') {
   return simularRequisicao(
     () => {
-      if (!aulas.some((aula) => aula.id === aulaId)) {
-        throw new Error('Aula não encontrada.')
-      }
+      const aulas = ler('aulas')
+      const aula = encontrarAula(aulas, aulaId)
       if (presencas.length === 0) {
         throw new Error('A lista de presença está vazia.')
       }
@@ -46,21 +54,44 @@ export function salvarPresencas(aulaId, presencas, observacao = '') {
         throw new Error('Há aluno sem nome na lista.')
       }
 
-      return {
-        aulaId,
-        presencas,
-        observacao: observacao.trim(),
-        salvoEm: new Date().toISOString(),
-      }
+      const idsDaTurma = new Set(
+        ler('alunos')
+          .filter((aluno) => nomeTurmaDoAluno(aluno) === aula.turma)
+          .map((aluno) => aluno.id),
+      )
+      aula.alunosExtras = presencas
+        .filter((presenca) => !idsDaTurma.has(presenca.alunoId))
+        .map(({ alunoId, nome }) => ({ id: alunoId, nome, aulasDadas: 0, presencas: 0 }))
+      aula.presencas = presencas.map(({ alunoId, presente }) => ({ alunoId, presente }))
+      aula.observacao = observacao.trim()
+      aula.status = 'concluida'
+      gravar('aulas', aulas)
+
+      return { aulaId, presencas, observacao: aula.observacao, salvoEm: new Date().toISOString() }
     },
     { erroEm: 'erro-envio', mensagemErro: 'Não foi possível enviar a presença.' },
+  )
+}
+
+export function salvarDiario(aulaId, { data, horario, topicos, tarefas }) {
+  return simularRequisicao(
+    () => {
+      const aulas = ler('aulas')
+      const aula = encontrarAula(aulas, aulaId)
+      if (!data || !horario) throw new Error('Informe a data e o horário da aula.')
+      const preenchidos = (lista) => lista.map((item) => item.trim()).filter(Boolean)
+      Object.assign(aula, { data, horario, topicos: preenchidos(topicos), tarefas: preenchidos(tarefas) })
+      gravar('aulas', aulas)
+      return aula
+    },
+    { erroEm: 'erro-envio', mensagemErro: 'Não foi possível enviar o diário.' },
   )
 }
 
 // Aulas de um professor num dia, em ordem de horário.
 export function listarAulasDoDia(professorId, data) {
   return simularRequisicao(() =>
-    aulas
+    ler('aulas')
       .filter((aula) => aula.professorId === professorId && aula.data === data)
       .sort((a, b) => a.horario.localeCompare(b.horario)),
   )
@@ -70,7 +101,7 @@ export function listarAulasDoDia(professorId, data) {
 export function listarAulasDaSemana(professorId, segunda) {
   const sabado = somarDias(segunda, 5)
   return simularRequisicao(() =>
-    aulas.filter(
+    ler('aulas').filter(
       (aula) =>
         aula.professorId === professorId &&
         aula.data >= segunda &&

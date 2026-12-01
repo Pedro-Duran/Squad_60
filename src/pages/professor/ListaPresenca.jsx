@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useSearchParams } from "react-router"
 import { RotateCcw, Trash2, UserPlus, Users } from "lucide-react"
-import { buscarChamada, salvarPresencas } from "@/services/aulaService"
+import { buscarChamada, primeiraAulaDoProfessor, salvarPresencas } from "@/services/aulaService"
+import { useAuth } from "@/hooks/useAuth"
 import { useDados } from "@/hooks/useDados"
 import {
   calcularFrequencia,
@@ -13,8 +14,6 @@ import CardDataAula from "@/components/professor/CardDataAula"
 import EstadoErro from "@/components/professor/EstadoErro"
 import SkeletonAulas from "@/components/professor/SkeletonAulas"
 
-// A aula vem de "Aulas de Hoje" (?aula=). Sem ela, abre a primeira do mock.
-const AULA_PADRAO_ID = "aula-001"
 const TAMANHO_MINIMO_NOME = 3
 const TAMANHO_MAXIMO_OBSERVACAO = 1000
 
@@ -24,12 +23,15 @@ const TAMANHO_MAXIMO_OBSERVACAO = 1000
 const SEM_ALTERACOES = { mudancas: {}, extras: [], observacao: null }
 
 // id local para alunos adicionados na tela (o back-end daria o id real).
+// Inclui o horário para não repetir ids já salvos em acessos anteriores.
 let contadorNovos = 0
-const gerarIdNovo = () => `novo-${++contadorNovos}`
+const gerarIdNovo = () => `novo-${Date.now()}-${++contadorNovos}`
 
 export default function ListaPresenca() {
   const [params] = useSearchParams()
-  const aulaId = params.get("aula") ?? AULA_PADRAO_ID
+  const { usuario } = useAuth()
+  // A aula vem de "Aulas de Hoje" (?aula=). Sem ela, abre a primeira do professor.
+  const aulaId = params.get("aula") ?? primeiraAulaDoProfessor(usuario?.professorId)
 
   // key={aulaId}: trocar de aula zera as marcações.
   return <ChamadaDaAula key={aulaId} aulaId={aulaId} />
@@ -199,7 +201,7 @@ function ChamadaDaAula({ aulaId }) {
     avisos.length === 0
       ? ""
       : [...avisos, `A frequência mínima exigida é de ${FREQUENCIA_MINIMA}%.`].join("\n")
-  const observacao = rascunho.observacao ?? observacaoAutomatica
+  const observacao = rascunho.observacao ?? aula.observacao ?? observacaoAutomatica
 
   return (
     <div className="lista-presenca">

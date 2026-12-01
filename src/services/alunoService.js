@@ -1,4 +1,4 @@
-import alunos from "@/mocks/alunos.json"
+import { gravar, ler } from "@/services/db"
 import { normalizarTexto, somenteDigitos } from "@/lib/texto"
 import { registrarAlteracoesAluno } from "@/services/historicoService"
 import { simularRequisicao } from "@/services/mockUtils"
@@ -10,7 +10,7 @@ export function pesquisarAlunos(termo) {
     const digitos = buscaNumerica ? somenteDigitos(termo) : ""
     if (!busca && !digitos) return []
 
-    return alunos
+    return ler("alunos")
       .filter((aluno) => {
         const nomeCorresponde = busca && normalizarTexto(aluno.nome).includes(busca)
         const identificadorCorresponde =
@@ -25,7 +25,7 @@ export function pesquisarAlunos(termo) {
 
 export function buscarAlunoPorId(id) {
   return simularRequisicao(() => {
-    const aluno = alunos.find((item) => item.id === id)
+    const aluno = ler("alunos").find((item) => item.id === id)
     if (!aluno) throw new Error("Aluno não encontrado")
     return aluno
   })
@@ -33,6 +33,7 @@ export function buscarAlunoPorId(id) {
 
 export function atualizarAluno(id, dados) {
   return simularRequisicao(() => {
+    const alunos = ler("alunos")
     const aluno = alunos.find((item) => item.id === id)
     if (!aluno) throw new Error("Aluno não encontrado")
 
@@ -48,6 +49,7 @@ export function atualizarAluno(id, dados) {
 
     registrarAlteracoesAluno(aluno, dadosAtualizados)
     Object.assign(aluno, dadosAtualizados)
+    gravar("alunos", alunos)
 
     return aluno
   })
