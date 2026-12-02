@@ -147,3 +147,24 @@
 .coord-detalhes p { margin: 0 0 10px; }
 .coord-detalhes .coord-justificativa { padding: 10px 12px; border-radius: 10px; background: #fee2e2; color: #991b1b; }
 .coord-detalhes-botao { display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--coord-azul); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+/* Criar ementa */
+.coord-form { display: grid; gap: 16px; }
+.coord-form-campo { min-width: 0; }
+.coord-form-campo > label, .coord-form-conteudos legend { display: block; margin-bottom: 6px; padding: 0; color: var(--coord-muted); font-size: 13px; font-weight: 600; }
+.coord-form-campo > label span, .coord-form-conteudos legend span { color: var(--coord-vermelho); }
+.coord-form-duplo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.coord-form-controle { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--coord-borda); border-radius: 12px; background: #f9fafb; color: var(--coord-texto); font: inherit; font-size: 15px; outline: 0; }
+textarea.coord-form-controle { resize: vertical; }
+.coord-form-controle:focus { border-color: var(--coord-azul); box-shadow: 0 0 0 3px rgba(13,33,161,.18); }
+.coord-form-controle[aria-invalid="true"] { border-color: var(--coord-vermelho); }
+.coord-erro-campo { margin: 6px 0 0; color: var(--coord-vermelho); font-size: 13px; }
+.coord-form-contador { margin: 4px 0 0; color: var(--coord-muted); font-size: 12px; text-align: right; }
+.coord-form-conteudos { min-width: 0; margin: 0; padding: 16px 0 0; border: 0; border-top: 1px solid var(--coord-borda); }
+.coord-form-conteudos ol { display: grid; gap: 8px; margin: 0 0 10px; padding: 0; list-style: none; }
+.coord-form-conteudos li { display: flex; align-items: center; gap: 8px; }
+.coord-form-num { display: grid; flex: 0 0 26px; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #eef1ff; color: var(--coord-azul); font-size: 12px; font-weight: 700; }
+.coord-form-remover { display: grid; flex: 0 0 36px; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: var(--coord-muted); cursor: pointer; }
+.coord-form-remover:hover { background: #fee2e2; color: var(--coord-vermelho); }
+.coord-form-adicionar { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px dashed var(--coord-azul); border-radius: 10px; background: transparent; color: var(--coord-azul); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.coord-form-adicionar:hover { background: #eef1ff; }

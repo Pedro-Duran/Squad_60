@@ -10,6 +10,7 @@ import CalendarioReposicao from "@/pages/dge/CalendarioReposicao"
 import ConfirmacaoReposicao from "@/pages/dge/ConfirmacaoReposicao"
 import EditarCadastro from "@/pages/dge/EditarCadastro"
 import AnalisarEmenta from "@/pages/coordenador/AnalisarEmenta"
+import CriarEmenta from "@/pages/coordenador/CriarEmenta"
 import EmentasCriadas from "@/pages/coordenador/EmentasCriadas"
 import EmentasValidacao from "@/pages/coordenador/EmentasValidacao"
 import HubCoordenador from "@/pages/coordenador/HubCoordenador"
@@ -97,10 +98,7 @@ export default function App() {
             <Route path="/dge/ementas" element={<Navigate to="/coordenador" replace />} />
             <Route path="/coordenador" element={<HubCoordenador />} />
             <Route path="/coordenador/ementas" element={<EmentasCriadas />} />
-            <Route
-              path="/coordenador/ementas/nova"
-              element={<EmConstrucao titulo="Criar Ementa Pedagógica" />}
-            />
+            <Route path="/coordenador/ementas/nova" element={<CriarEmenta />} />
             <Route path="/coordenador/ementas/validacao" element={<EmentasValidacao />} />
             <Route path="/coordenador/ementas/validacao/:id" element={<AnalisarEmenta />} />
             <Route path="/dge/reposicao" element={<CalendarioReposicao />} />
